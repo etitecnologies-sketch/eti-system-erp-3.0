@@ -1,0 +1,120 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: clientes
+    // Fields: nome (string), doc (string), tel (string), email (string), end (string), userId (string), status (string), createdAt (timestamp)
+    //
+    // Collection: estoque
+    // Fields: nome (string), qtd (number), cat (string), userId (string)
+    //
+    // Collection: os
+    // Fields: clienteId (string), tipo (string), desc (string), status (string), userId (string), data (timestamp)
+    //
+    // Collection: financeiro
+    // Fields: descricao (string), valor (number), tipo (string), status (string), data (timestamp), userId (string)
+    //
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.userId;
+    }
+
+    function uidUnchanged() {
+      return !('userId' in request.resource.data) || request.resource.data.userId == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('userId' in request.resource.data) || request.resource.data.userId == resource.data.userId;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Collection: clientes
+    match /clientes/{clienteId} {
+      function isValidCliente(data) {
+        return data.nome is string && data.nome.size() > 0 && data.nome.size() < 200 &&
+               data.userId == request.auth.uid &&
+               data.status in ['Ativo', 'Inativo'] &&
+               (!('planoId' in data) || data.planoId is string);
+      }
+      allow read: if isDocOwner();
+      allow create: if isAuthenticated() && isValidCliente(request.resource.data) && uidUnchanged();
+      allow update: if isDocOwner() && isValidCliente(request.resource.data) && uidNotModified();
+      allow delete: if isDocOwner();
+    }
+
+    // Collection: planos
+    match /planos/{planoId} {
+      function isValidPlano(data) {
+        return data.nome is string && data.nome.size() > 0 && data.nome.size() < 200 &&
+               data.valor is number &&
+               data.userId == request.auth.uid;
+      }
+      allow read: if isDocOwner();
+      allow create: if isAuthenticated() && isValidPlano(request.resource.data) && uidUnchanged();
+      allow update: if isDocOwner() && isValidPlano(request.resource.data) && uidNotModified();
+      allow delete: if isDocOwner();
+    }
+
+    // Collection: estoque
+    match /estoque/{itemId} {
+      function isValidEstoque(data) {
+        return data.nome is string && data.nome.size() > 0 && data.nome.size() < 200 &&
+               data.qtd is number &&
+               data.userId == request.auth.uid;
+      }
+      allow read: if isDocOwner();
+      allow create: if isAuthenticated() && isValidEstoque(request.resource.data) && uidUnchanged();
+      allow update: if isDocOwner() && isValidEstoque(request.resource.data) && uidNotModified();
+      allow delete: if isDocOwner();
+    }
+
+    // Collection: os
+    match /os/{osId} {
+      function isValidOS(data) {
+        return data.clienteId is string &&
+               data.tipo is string &&
+               data.status in ['Aberto', 'Em Andamento', 'Concluído', 'Cancelado'] &&
+               data.userId == request.auth.uid;
+      }
+      allow read: if isDocOwner();
+      allow create: if isAuthenticated() && isValidOS(request.resource.data) && uidUnchanged();
+      allow update: if isDocOwner() && isValidOS(request.resource.data) && uidNotModified();
+      allow delete: if isDocOwner();
+    }
+
+    // Collection: financeiro
+    match /financeiro/{lanId} {
+      function isValidFinanceiro(data) {
+        return data.descricao is string && data.descricao.size() > 0 &&
+               data.valor is number &&
+               data.tipo in ['Receita', 'Despesa'] &&
+               data.status in ['Pendente', 'Pago'] &&
+               data.userId == request.auth.uid;
+      }
+      allow read: if isDocOwner();
+      allow create: if isAuthenticated() && isValidFinanceiro(request.resource.data) && uidUnchanged();
+      allow update: if isDocOwner() && isValidFinanceiro(request.resource.data) && uidNotModified();
+      allow delete: if isDocOwner();
+    }
+  }
+}

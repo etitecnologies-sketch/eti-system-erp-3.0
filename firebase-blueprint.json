@@ -1,0 +1,80 @@
+{
+  "entities": {
+    "clientes": {
+      "title": "Cliente",
+      "description": "Cadastro de clientes e empresas",
+      "type": "object",
+      "properties": {
+        "nome": { "type": "string", "description": "Nome completo ou razão social" },
+        "doc": { "type": "string", "description": "CPF ou CNPJ" },
+        "tel": { "type": "string", "description": "Telefone ou WhatsApp" },
+        "email": { "type": "string", "format": "email", "description": "E-mail de contato" },
+        "end": { "type": "string", "description": "Endereço completo" },
+        "userId": { "type": "string", "description": "ID do usuário proprietário" },
+        "status": { "type": "string", "enum": ["Ativo", "Inativo"], "description": "Status do cliente" },
+        "planoId": { "type": "string", "description": "ID do plano assinado" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Data de criação" }
+      },
+      "required": ["nome", "userId", "status", "createdAt"]
+    },
+    "planos": {
+      "title": "Plano",
+      "description": "Planos de serviço oferecidos",
+      "type": "object",
+      "properties": {
+        "nome": { "type": "string", "description": "Nome do plano" },
+        "valor": { "type": "number", "description": "Valor mensal" },
+        "descricao": { "type": "string", "description": "Descrição do plano" },
+        "userId": { "type": "string", "description": "ID do usuário proprietário" }
+      },
+      "required": ["nome", "valor", "userId"]
+    },
+    "estoque": {
+      "title": "Item de Estoque",
+      "description": "Controle de equipamentos e materiais",
+      "type": "object",
+      "properties": {
+        "nome": { "type": "string", "description": "Nome do equipamento" },
+        "qtd": { "type": "number", "description": "Quantidade em estoque" },
+        "cat": { "type": "string", "description": "Categoria do item" },
+        "userId": { "type": "string", "description": "ID do usuário proprietário" }
+      },
+      "required": ["nome", "qtd", "userId"]
+    },
+    "os": {
+      "title": "Ordem de Serviço",
+      "description": "Registro de serviços e manutenções",
+      "type": "object",
+      "properties": {
+        "clienteId": { "type": "string", "description": "ID do cliente associado" },
+        "tipo": { "type": "string", "description": "Tipo de serviço" },
+        "desc": { "type": "string", "description": "Descrição detalhada" },
+        "status": { "type": "string", "enum": ["Aberto", "Em Andamento", "Concluído", "Cancelado"], "description": "Status da OS" },
+        "userId": { "type": "string", "description": "ID do usuário proprietário" },
+        "data": { "type": "string", "format": "date-time", "description": "Data de abertura" }
+      },
+      "required": ["clienteId", "tipo", "status", "userId", "data"]
+    },
+    "financeiro": {
+      "title": "Lançamento Financeiro",
+      "description": "Controle de contas a pagar e receber",
+      "type": "object",
+      "properties": {
+        "descricao": { "type": "string", "description": "Descrição do lançamento" },
+        "valor": { "type": "number", "description": "Valor monetário" },
+        "tipo": { "type": "string", "enum": ["Receita", "Despesa"], "description": "Tipo de lançamento" },
+        "status": { "type": "string", "enum": ["Pendente", "Pago"], "description": "Status do pagamento" },
+        "data": { "type": "string", "format": "date-time", "description": "Data do vencimento/pagamento" },
+        "userId": { "type": "string", "description": "ID do usuário proprietário" }
+      },
+      "required": ["descricao", "valor", "tipo", "status", "data", "userId"]
+    }
+  },
+  "firestore": {
+    "clientes": { "schema": "clientes", "description": "Coleção de clientes" },
+    "estoque": { "schema": "estoque", "description": "Coleção de itens de estoque" },
+    "os": { "schema": "os", "description": "Coleção de ordens de serviço" },
+    "financeiro": { "schema": "financeiro", "description": "Coleção de lançamentos financeiros" },
+    "planos": { "schema": "planos", "description": "Coleção de planos de serviço" }
+  }
+}
